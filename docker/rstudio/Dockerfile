@@ -323,7 +323,10 @@ COPY rserver.conf /etc/rstudio/rserver.conf
 COPY start-singleuser.sh /usr/local/bin/start-singleuser.sh
 COPY jupyter_server_config.py /usr/etc/jupyter/jupyter_server_config.py
 
-RUN python3 -m pip install --break-system-packages --no-cache-dir \
+# Debian's packaging 24.0 has no pip RECORD. Current jupyterlab needs a newer
+# packaging and pip then refuses to uninstall the apt package. --ignore-installed
+# writes the PyPI copy under /usr/local, which Python imports first.
+RUN python3 -m pip install --break-system-packages --no-cache-dir --ignore-installed \
         jupyterhub==6.0.0 \
         jupyter_server \
         jupyterlab \
