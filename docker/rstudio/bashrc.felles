@@ -6,6 +6,11 @@ export LD_LIBRARY_PATH=/usr/lib/oracle/21/client64/lib:$LD_LIBRARY_PATH
 # Get all variables from stamme_variabel
 source /etc/profile.d/stamme_variabel
 
+# Console gets these from Renviron.site. The terminal is a bash child of
+# rsession and does not inherit the image environment, so set them here too.
+export ORACLE_HOME=/usr/lib/oracle/21/client64
+export TNS_ADMIN=/usr/lib/oracle/21/client64/lib/network
+
 # sourcing the default .bashrc from jupyterlab-common
 . /etc/skel/.bashrc
 

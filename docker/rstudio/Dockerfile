@@ -305,6 +305,14 @@ RUN locale-gen nb_NO.UTF-8 && update-locale LANG=nb_NO.UTF-8 LC_ALL=nb_NO.UTF-8
 COPY Rprofile.site /etc/R/Rprofile.site
 COPY Rprofile.site /usr/local/lib/R/etc/Rprofile.site
 
+# rserver starts rsession with a cleaned environment, so the image ENV
+# TNS_ADMIN never reaches the RStudio console. R reads Renviron.site
+# before packages are loaded. A user ~/.Renviron can still override this.
+RUN cat >> /usr/local/lib/R/etc/Renviron.site <<'EOF'
+ORACLE_HOME=/usr/lib/oracle/21/client64
+TNS_ADMIN=/usr/lib/oracle/21/client64/lib/network
+EOF
+
 # RStudio IDE (system defaults, XDG system config — se Posit «Customizing Session Settings»)
 COPY rstudio-prefs.json /etc/rstudio/rstudio-prefs.json
 
