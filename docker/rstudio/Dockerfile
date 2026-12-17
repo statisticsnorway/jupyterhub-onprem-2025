@@ -305,6 +305,14 @@ RUN locale-gen nb_NO.UTF-8 && update-locale LANG=nb_NO.UTF-8 LC_ALL=nb_NO.UTF-8
 COPY Rprofile.site /etc/R/Rprofile.site
 COPY Rprofile.site /usr/local/lib/R/etc/Rprofile.site
 
+# rserver starts rsession with a cleaned environment, so the image ENV
+# TNS_ADMIN never reaches the RStudio console. R reads Renviron.site
+# before packages are loaded. A user ~/.Renviron can still override this.
+RUN cat >> /usr/local/lib/R/etc/Renviron.site <<'EOF'
+ORACLE_HOME=/usr/lib/oracle/21/client64
+TNS_ADMIN=/usr/lib/oracle/21/client64/lib/network
+EOF
+
 # RStudio IDE (system defaults, XDG system config — se Posit «Customizing Session Settings»)
 COPY rstudio-prefs.json /etc/rstudio/rstudio-prefs.json
 
@@ -315,7 +323,10 @@ COPY rserver.conf /etc/rstudio/rserver.conf
 COPY start-singleuser.sh /usr/local/bin/start-singleuser.sh
 COPY jupyter_server_config.py /usr/etc/jupyter/jupyter_server_config.py
 
-RUN python3 -m pip install --break-system-packages --no-cache-dir \
+# Debian's packaging 24.0 has no pip RECORD. Current jupyterlab needs a newer
+# packaging and pip then refuses to uninstall the apt package. --ignore-installed
+# writes the PyPI copy under /usr/local, which Python imports first.
+RUN python3 -m pip install --break-system-packages --no-cache-dir --ignore-installed \
         jupyterhub==6.0.0 \
         jupyter_server \
         jupyterlab \
